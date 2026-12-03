@@ -68,6 +68,15 @@ resource "aws_security_group_rule" "eks_node_eks_control_plane" {
   security_group_id = module.eks_node_group_sg.sg_id
 }
 
+resource "aws_security_group_rule" "eks_control_plane_bastion" {
+  type              = "ingress"
+  from_port         = 443
+  to_port           = 443
+  protocol          = "tcp"
+  source_security_group_id       = module.bastion_sg.sg_id
+  security_group_id = module.eks_control_plane_sg.sg_id
+}
+
 resource "aws_security_group_rule" "eks_node_eks_bastion" {
   type              = "ingress"
   from_port         = 22
@@ -109,7 +118,7 @@ resource "aws_security_group_rule" "eks_node_group_vpc" {
   type              = "ingress"
   from_port         = 0
   to_port           = 0
-  protocol          = "tcp"
+  protocol          = "-1"
   cidr_blocks       = ["10.0.0.0/16"] # it must be our cidr ip
   security_group_id = module.eks_node_group_sg.sg_id
 }

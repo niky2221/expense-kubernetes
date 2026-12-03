@@ -1,12 +1,12 @@
 resource "aws_key_pair" "eks" {
   key_name   = "eks"
-  public_key = file("/d/devops/repos/eks.pub")
+  public_key = file("C:\\Users\\18343\\.ssh\\eks.pub")
 }
 
 
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 21.0"
+  version = "~> 21.30"
 
   name               = local.name
   kubernetes_version = "1.31"
@@ -37,8 +37,8 @@ module "eks" {
   eks_managed_node_groups = {
     blue = {
       # Starting on 1.30, AL2023 is the default AMI type for EKS managed node groups
-      ami_type       = "AL2023_x86_64_STANDARD"
-      instance_types = ["m5.xlarge"]
+      ami_type       =  "AL2_x86_64"
+      instance_types = ["c7i-flex.large","m7i-flex.large","t8i.small"]
       key_name = aws_key_pair.eks.key_name
 
       min_size     = 2
