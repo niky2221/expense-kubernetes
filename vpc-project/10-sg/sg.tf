@@ -32,7 +32,7 @@ module "web_alb_sg" {
     source = "git::https://github.com/niky2221/terraform-sg_.git?ref=main"
     project = var.project
     environment = var.environment
-    sg_name  =  "web"
+    sg_name  =  "web_alb"
     sg_description = "web instance security group"
     vpc_id = data.aws_ssm_parameter.vpc_id.value
     common_tags = var.common_tags
@@ -158,6 +158,15 @@ resource "aws_security_group_rule" "eks_node_group_web_alb_eks" {
   type              = "ingress"
   from_port         = 30000
   to_port           = 32767
+  protocol          = "tcp"
+  source_security_group_id = module.web_alb_sg.sg_id
+  security_group_id = module.eks_node_group_sg.sg_id
+}
+
+resource "aws_security_group_rule" "eks_node_group_web_alb" {
+  type              = "ingress"
+  from_port         = 8080
+  to_port           = 8080
   protocol          = "tcp"
   source_security_group_id = module.web_alb_sg.sg_id
   security_group_id = module.eks_node_group_sg.sg_id
